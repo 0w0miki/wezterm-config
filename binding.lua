@@ -1,5 +1,5 @@
 local wezterm = require('wezterm')
-local uitl = require('utils')
+local util = require('utils')
 local config = {}
 
 local key_binding = {
@@ -131,7 +131,7 @@ local search_mode = {
 }
 if wezterm.gui then
     local default_search_key = wezterm.gui.default_key_tables().search_mode
-    search_mode = uitl:mergeArray(default_search_key, search_mode)
+    search_mode = util:mergeArray(default_search_key, search_mode)
     key_tables["key_tables"]["search_mode"] = search_mode
 end
 
@@ -161,8 +161,8 @@ local mouse_binding = {
     }
 }
 
-key_binding = uitl:mergeTable(config, key_binding)
-key_binding = uitl:mergeTable(config, key_tables)
-key_binding = uitl:mergeTable(config, mouse_binding)
+key_binding = util:mergeTable(config, key_binding)
+key_binding = util:mergeTable(config, key_tables)
+key_binding = util:mergeTable(config, mouse_binding)
 
 return key_binding

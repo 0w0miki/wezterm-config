@@ -2,17 +2,33 @@ local wezterm = require('wezterm')
 local util = require('utils')
 local config = {}
 
+local HYPER_KEY
+local SPACE_LKEY -- The key to the left of the spacebar
+local CTRL_CMD_KEY = 'CTRL'
+
+if util:isMac() then
+    HYPER_KEY = 'CMD|OPT|SHIFT|CTRL'
+    SPACE_LKEY = 'CMD'
+    CTRL_CMD_KEY = 'CMD'
+elseif util:isWindows() then
+    HYPER_KEY = 'WIN|ALT|SHIFT|CTRL'
+    SPACE_LKEY = 'ALT'
+elseif util:isLinux() then
+    HYPER_KEY = 'SUPER|ALT|SHIFT|CTRL'
+    SPACE_LKEY = 'ALT'
+end
+
 local key_binding = {
     keys = {
         {
-            key = 'd', mods = 'CMD',
+            key = 'd', mods = SPACE_LKEY,
             action = wezterm.action.SplitPane {
                 direction = 'Right',
                 size = { Percent = 50 },
             }
         },
         {
-            key = 'd', mods = 'CMD|SHIFT',
+            key = 'd', mods = SPACE_LKEY .. '|SHIFT',
             action = wezterm.action.SplitPane {
                 direction = 'Down',
                 size = { Percent = 50 },
@@ -23,59 +39,59 @@ local key_binding = {
         --     action = wezterm.action.ShowLauncherArgs { flags = 'LAUNCH_MENU_ITEMS|WORKSPACES' }
         -- },
         {
-            key = 't', mods = 'CMD|SHIFT',
+            key = 't', mods = SPACE_LKEY .. '|SHIFT',
             action = wezterm.action.ShowLauncherArgs { flags = 'TABS' }
         },
         {
-            key = 'w', mods = 'CMD',
+            key = 'w', mods = SPACE_LKEY,
             action = wezterm.action.CloseCurrentPane { confirm = true },
         },
         {
-            key = 'w', mods = 'CMD|SHIFT',
+            key = 'w', mods = SPACE_LKEY .. '|SHIFT',
             action = wezterm.action.CloseCurrentTab { confirm = true },
         },
         {
-            key = 'p', mods = 'CMD|SHIFT',
+            key = 'p', mods = SPACE_LKEY .. '|SHIFT',
             action = wezterm.action.PaneSelect
         },
         {
-            key = 'LeftArrow', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'LeftArrow', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Left',
         },
         {
-            key = 'RightArrow', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'RightArrow', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Right',
         },
         {
-            key = 'UpArrow', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'UpArrow', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Up',
         },
         {
-            key = 'DownArrow', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'DownArrow', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Down',
         },
         {
-            key = 'h', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'h', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Left',
         },
         {
-            key = 'l', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'l', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Right',
         },
         {
-            key = 'k', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'k', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Up',
         },
         {
-            key = 'j', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = 'j', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection 'Down',
         },
         {
-            key = '{', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = '{', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection "Prev"
         },
         {
-            key = '}', mods = 'CMD|OPT|SHIFT|CTRL',
+            key = '}', mods = HYPER_KEY,
             action = wezterm.action.ActivatePaneDirection "Next"
         },
         {
@@ -100,15 +116,7 @@ local key_binding = {
             action = wezterm.action.Search { Regex = '[a-f0-9]{6,}' },
         },
         {
-            key = 'LeftArrow', mods = 'OPT',
-            action = wezterm.action.SendKey { key = 'b', mods = 'OPT' },
-        },
-        {
-            key = 'RightArrow', mods = 'OPT',
-            action = wezterm.action.SendKey { key = 'f', mods = 'OPT' },
-        },
-        {
-            key = 'Space', mods = 'CMD|SHIFT',
+            key = 'Space', mods = SPACE_LKEY .. '|SHIFT',
             action = wezterm.action.QuickSelect,
         },
         {
@@ -117,6 +125,18 @@ local key_binding = {
         },
     },
 }
+
+if util:isMac() then
+    -- These are for Mac specific, as it does not move cursor to begining or end
+    table.insert(key_binding.keys, {
+        key = 'LeftArrow', mods = 'OPT',
+        action = wezterm.action.SendKey { key = 'b', mods = 'OPT' },
+    })
+    table.insert(key_binding.keys, {
+        key = 'RightArrow', mods = 'OPT',
+        action = wezterm.action.SendKey { key = 'f', mods = 'OPT' },
+    })
+end
 
 local key_tables = {
     key_tables = {}
@@ -145,13 +165,12 @@ local mouse_binding = {
         },
         -- and make CTRL-Click open hyperlinks
         {
-            event = { Up = { streak = 1, button = 'Left' } }, mods = 'CMD',
+            event = { Up = { streak = 1, button = 'Left' } }, mods = CTRL_CMD_KEY,
             action = wezterm.action.OpenLinkAtMouseCursor,
         },
         -- Disable the 'Down' event of CTRL-Click to avoid weird program behaviors
         {
-            event = { Down = { streak = 1, button = 'Left' } },
-            mods = 'CMD',
+            event = { Down = { streak = 1, button = 'Left' } }, mods = CTRL_CMD_KEY,
             action = wezterm.action.Nop,
         },
         {

@@ -42,7 +42,7 @@ local appearance = {}
 local general = {
     color_scheme = "Ayu Mirage",
 
-    window_decorations = "RESIZE",
+    window_decorations = "NONE",
 
     -- NOTE - Now there is only one scroll bar for all panes
     -- Just enable it to see whether there is some context above
